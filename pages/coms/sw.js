@@ -1,5 +1,5 @@
 /* Text Board service worker – precaches the app shell and serves it cache-first (fully offline). */
-const CACHE_VERSION = 'textboard-v2';
+const CACHE_VERSION = 'textboard-v4';
 
 const APP_SHELL = [
   './',

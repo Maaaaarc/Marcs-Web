@@ -26,8 +26,11 @@
 <body>
   <!-- Visible, read-only display surface. The whole stage is the tap target. -->
   <main id="stage" class="stage" aria-hidden="true">
-    <div id="board" class="board"><span id="caret" class="caret"></span></div>
-    <p id="hint" class="hint">Tap anywhere to type</p>
+    <!-- The rotor can be turned in 90° steps (long-press on empty space) independent of device rotation. -->
+    <div id="rotor" class="rotor">
+      <div id="board" class="board"><span id="caret" class="caret"></span></div>
+      <p id="hint" class="hint">Tap to type · Long-press to rotate</p>
+    </div>
   </main>
 
   <!-- The real (invisible) input that drives the native keyboard. -->
