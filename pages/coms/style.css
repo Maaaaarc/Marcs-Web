@@ -1,0 +1,198 @@
+:root {
+  --bg: #0a1628;           /* deep dark blue */
+  --bg-glow: #12264a;
+  --fg: #ffffff;           /* solid high-contrast white */
+  --caret: #4fc3ff;        /* bright accent so the caret stands out from text */
+  --hint: rgba(255, 255, 255, 0.45);
+
+  /* Set by script.js from the *visual* viewport (shrinks when the keyboard opens). */
+  --vv-width: 100vw;
+  --vv-height: 100vh;
+  --vv-top: 0px;
+  --vv-left: 0px;
+  --pad-x: 6vw;
+  --pad-y: 6vh;
+  --font-size: 64px;
+
+  --font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto,
+          "Helvetica Neue", Helvetica, Arial, system-ui, sans-serif;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font);
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  position: fixed;   /* stops iOS from rubber-banding / scrolling the page */
+  inset: 0;
+}
+
+/* ---------- Display surface ---------- */
+
+.stage {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: var(--vv-width);
+  height: var(--vv-height);
+  transform: translate3d(var(--vv-left), var(--vv-top), 0);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding:
+    calc(var(--pad-y) + env(safe-area-inset-top, 0px))
+    calc(var(--pad-x) + env(safe-area-inset-right, 0px))
+    calc(var(--pad-y) + env(safe-area-inset-bottom, 0px))
+    calc(var(--pad-x) + env(safe-area-inset-left, 0px));
+  background: radial-gradient(120% 90% at 50% 40%, var(--bg-glow) 0%, var(--bg) 70%);
+  cursor: text;
+  touch-action: manipulation;      /* no double-tap zoom, no 300ms delay */
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  overflow: hidden;
+}
+
+.board {
+  width: 100%;
+  max-height: 100%;
+  margin: 0;
+  overflow: hidden;              /* lets scrollWidth/scrollHeight report overflow */
+  font-size: var(--font-size);
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+  text-align: center;
+  white-space: pre-wrap;         /* keep user line breaks + spaces */
+  word-break: normal;
+  overflow-wrap: normal;         /* never split words unless we explicitly allow it */
+  font-kerning: normal;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Fallback when a single "word" (URL, long number) can't fit even at a small size. */
+.board.break-anywhere {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.board.flash {
+  animation: flash 260ms ease-out;
+}
+
+@keyframes flash {
+  from { opacity: 0.2; transform: scale(0.97); }
+  to   { opacity: 1;   transform: scale(1); }
+}
+
+/* ---------- Caret ---------- */
+
+.caret {
+  --w: max(3px, 0.07em);
+  display: inline-block;
+  width: var(--w);
+  height: 1.05em;
+  /* Negative margins => the caret takes zero layout width, so it never changes wrapping. */
+  margin: 0 calc(var(--w) / -2);
+  vertical-align: -0.14em;
+  border-radius: 999px;
+  background: var(--caret);
+  box-shadow: 0 0 0.25em rgba(79, 195, 255, 0.55);
+  visibility: hidden;            /* hidden but still in layout => no reflow on focus change */
+  pointer-events: none;
+}
+
+body.typing .caret {
+  visibility: visible;
+  animation: blink 1.06s steps(1, end) infinite;
+}
+
+/* Keep the caret solid while the user is actively typing. */
+body.typing .caret.solid {
+  animation: none;
+}
+
+@keyframes blink {
+  0%, 55%  { opacity: 1; }
+  55.01%, 100% { opacity: 0; }
+}
+
+/* ---------- Hint ---------- */
+
+.hint {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(var(--pad-y) + env(safe-area-inset-bottom, 0px));
+  margin: 0;
+  text-align: center;
+  font-size: clamp(14px, 2.2vmax, 22px);
+  font-weight: 500;
+  color: var(--hint);
+  pointer-events: none;
+  transition: opacity 200ms ease;
+}
+
+body.typing .hint,
+body.has-text .hint {
+  opacity: 0;
+}
+
+/* ---------- Hidden real input ---------- */
+
+.input {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 2em;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  outline: none;
+  resize: none;
+  overflow: hidden;
+  opacity: 0;
+  color: transparent;
+  background: transparent;
+  caret-color: transparent;
+  font-size: 16px;               /* >= 16px prevents iOS auto-zoom on focus */
+  pointer-events: none;          /* taps go to the stage; focus is managed in JS */
+  z-index: -1;
+}
+
+.sr-only {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body.typing .caret { animation: none; }
+  .board.flash { animation: none; }
+}
